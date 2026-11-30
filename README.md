@@ -6,22 +6,40 @@ WhatsApp-style cloud sync, Markdown message bodies, a real-time home-screen
 widget, and styled notifications with a full permission flow — all in the warm
 **Soft Day** theme (cream `#F0EAE2`, terracotta `#C0684F`, charcoal `#2E2A26`).
 
-**Latest release: v2.7.0 (versionCode 9)** — install
-`db-monitor-v2.7.0.apk` from the [v2.7.0 release](../../releases/tag/v2.7.0)
+**Latest release: v2.8.1 (versionCode 10)** — install
+`db-monitor-v2.8.1.apk` from the [v2.8.1 release](../../releases/tag/v2.8.1)
 (Android 5.0+). The APK is built and attached automatically by GitHub Actions.
 
 ## Install
 
-1. Download `db-monitor-v2.7.0.apk` from the
-   [v2.7.0 release](../../releases/tag/v2.7.0) and copy it to your Android
+1. Download `db-monitor-v2.8.1.apk` from the
+   [v2.8.1 release](../../releases/tag/v2.8.1) and copy it to your Android
    phone (Android 5.0+).
 2. Tap it and allow "install from unknown sources" when asked. Installing over
-   v2.4/v2.3/v2.2/v2.1 works directly (same signature, higher versionCode 9).
+   v2.7/v2.6/v2.5/v2.4/v2.3 works directly (same signature, higher
+   versionCode 10).
 3. On first launch the app asks for **notification permission** — allow it so
    database alerts can reach you (Android 13+).
 4. From v2.4 onward you never need to sideload again: **Settings → App
    updates → Check** looks up the latest GitHub release, downloads the APK
    and the system installer finishes the job.
+
+## What's new in v2.8.1
+
+- **New 1:1 image-preview widget** — a second home-screen widget that shows
+  *only an image*: no text, no logos, no labels. It renders a square
+  (exactly 1:1) preview of the newest image found in your messages (Markdown
+  `![image](url)` bodies, relative URLs resolved against your cloud), and
+  long-pressing it on the home screen scales it up or down freely — it stays
+  square at every size. Pick what it tracks in **Settings → Personalise →
+  Image preview widget**: *Latest* (any message), *Pending* (not done yet)
+  or *Off* (soft placeholder). The image is center-cropped on-device,
+  cached under `files/widget_images/` and served to the launcher through a
+  tiny read-only `WidgetImageProvider`; it refreshes with every sync, and
+  nothing is re-downloaded when the image hasn't changed.
+- **Version bump to v2.8.1** — the mislabelled v2.8.0 tag/release (pointing
+  at a commit pushed with a wrong author identity) was withdrawn; this is
+  the clean v2.8 line.
 
 ## What's new in v2.7
 
@@ -160,10 +178,16 @@ The workflow can also be run manually from the **Actions** tab.
 ## Repository layout
 
 ```
-app/        Flutter project (v2.7.0) — lib/, android/, assets/, test/
+app/        Flutter project (v2.8.1) — lib/, android/, assets/, test/
 scripts/    make_logo.py (logo/icon generator), setup_keystore.py
 signing/    release keystore + key.properties + instructions  ⚠ see SIGNING.md
 ```
+
+Two home-screen widgets ship with the app: the **Soft Day countdown widget**
+(`SoftDayWidgetProvider`, real-time countdown + latest message) and the
+**1:1 image-preview widget** (`ImagePreviewWidgetProvider`, image only).
+The square preview bitmap is served to launchers by the read-only
+`WidgetImageProvider` content provider from `files/widget_images/`.
 
 Earlier versions and predecessor apps (DB Alert, Notice Tracker) live in
 the project history before the cleanup.
@@ -206,15 +230,16 @@ device, sync waits until you configure one.
 ## Technical
 
 - Flutter 3.24.5, Dart 3.5, minSdk 21 (Android 5.0+), targetSdk 34, package
-  `com.dbmonitor.db_monitor`, versionName 2.7.0, versionCode 9, signed with
+  `com.dbmonitor.db_monitor`, versionName 2.8.1, versionCode 10, signed with
   v1+v2 schemes (minSdk 21 keeps v1 so older devices accept the APK)
 - Storage: `sqflite` SQLite (messages / outbox / tombs / meta)
 - Sync: `http` REST client + WorkManager 15-min periodic task + foreground
   timer + resume-triggered sync; exponential backoff via attempt counters
 - Markdown: `flutter_markdown` + custom image builder + `video_player`
-- Widget: `home_widget` + native `SoftDayWidgetProvider` (Kotlin) with a
-  1-second Handler tick for real-time updates; three size layouts
-  (S/M/L, selectable in Settings)
+- Widgets: `home_widget` + native `SoftDayWidgetProvider` (Kotlin) with a
+  1-second Handler tick for real-time updates (three size layouts S/M/L,
+  selectable in Settings) and `ImagePreviewWidgetProvider` for the 1:1
+  image-only widget, served by the read-only `WidgetImageProvider`
 - Updates: GitHub releases API + `http` streaming download + FileProvider
   install intent (`db_monitor/update` method channel)
 - Notifications: `flutter_local_notifications`, 4 per-type channels,
@@ -226,7 +251,8 @@ device, sync waits until you configure one.
 | --- | --- |
 | v2.5.0 | TECMIS deletion endpoints, authenticated writes, percent-encoded ids, install fix (v2.3 toolchain) |
 | v2.6.0 | Original-date grouping, TECMIS type + logo, variable ring sizes with hide option, widget fixes, full-width cards, grouped Settings tabs |
-| v2.7.0 | Contiguous day grouping, hideable countdown card, notice banner removed, WhatsApp-style archive for completed notices (current) |
+| v2.8.1 | 1:1 image-preview widget (image only, freely scalable, Latest/Pending/Off), read-only WidgetImageProvider for launcher access (current) |
+| v2.7.0 | Contiguous day grouping, hideable countdown card, notice banner removed, WhatsApp-style archive for completed notices |
 | v2.4.0 | Compact side countdown (S/M/L sizes), in-app GitHub updates, full-width message detail |
 | v2.3.0 | Real-time widget, Markdown bodies, SQLite storage + cloud sync |
 | v2.2 | Sync hardening, storage screen |

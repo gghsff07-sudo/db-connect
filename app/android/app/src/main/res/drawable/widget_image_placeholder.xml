@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Placeholder shown until the first image arrives (and after a failed
+  fetch): a plain soft cream square. No text, no logo — just a quiet tile
+  matching the Soft Day palette so an empty widget doesn't look broken.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#F0EAE2"/>
+</shape>

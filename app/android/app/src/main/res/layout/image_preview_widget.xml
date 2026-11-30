@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  1:1 image-preview widget (v2.8.1) — nothing but the image.
+  No text, no logo, no labels: a single square (1:1) RemoteViews ImageView
+  that fills whatever size the user resizes the widget to. The bitmap is
+  pushed by WidgetService (already center-cropped square), laid out with
+  adjustViewBounds=false + scaleType=centerCrop so it stays exactly 1:1
+  at any widget size, and corners follow the launcher's own rounded
+  corners (no background drawable = no "app logo" look).
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/image_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/image_widget_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:adjustViewBounds="false"
+        android:contentDescription="@string/image_widget_description"
+        android:src="@drawable/widget_image_placeholder"/>
+</FrameLayout>

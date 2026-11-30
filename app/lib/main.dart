@@ -1581,6 +1581,29 @@ class _SettingsScreenState extends State<SettingsScreen>
             ],
           ),
         ),
+        const SizedBox(height: 14),
+        SoftCard(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _sectionHeader(Icons.crop_square_outlined,
+                  'IMAGE PREVIEW WIDGET'),
+              const SizedBox(height: 6),
+              const Text(
+                'A second, image-only widget: it shows nothing but a 1:1 '
+                'square preview of your newest message image - no text, no '
+                'logos. Long-press the widget on your home screen to scale '
+                'it up or down; it stays square at any size. Pick which '
+                'image it tracks here.',
+                style: TextStyle(
+                    fontSize: 12.5, color: AppColors.muted, height: 1.4),
+              ),
+              const SizedBox(height: 10),
+              const _ImageWidgetModePicker(),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -2151,6 +2174,106 @@ class _PollIntervalPickerState extends State<_PollIntervalPicker> {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Segmented picker for the 1:1 image-preview widget: which image it
+/// tracks (latest / newest pending / off). Saves to meta storage and
+/// pushes the change to the widget immediately.
+class _ImageWidgetModePicker extends StatefulWidget {
+  const _ImageWidgetModePicker();
+
+  @override
+  State<_ImageWidgetModePicker> createState() => _ImageWidgetModePickerState();
+}
+
+class _ImageWidgetModePickerState extends State<_ImageWidgetModePicker> {
+  String _mode = 'latest';
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final v = await StorageService().getImageWidgetMode();
+    if (mounted) {
+      setState(() {
+        _mode = v;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _pick(String v) async {
+    if (_loading) return;
+    setState(() => _mode = v);
+    await StorageService().setImageWidgetMode(v);
+    await WidgetService.updateImageWidget();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const SizedBox(
+          height: 40,
+          child: Center(
+              child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: AppColors.accent))));
+    }
+    Widget option(String value, String label, String hint) {
+      final selected = _mode == value;
+      return Expanded(
+        child: GestureDetector(
+          onTap: () => _pick(value),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.accent : AppColors.cardAlt,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                  color: selected
+                      ? AppColors.accent
+                      : AppColors.trackOff),
+            ),
+            child: Column(
+              children: [
+                Text(label,
+                    style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: selected
+                            ? AppColors.onAccent
+                            : AppColors.heading)),
+                const SizedBox(height: 1),
+                Text(hint,
+                    style: TextStyle(
+                        fontSize: 10.5,
+                        color: selected
+                            ? AppColors.onAccent
+                            : AppColors.muted)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        option('latest', 'Latest', 'any message'),
+        const SizedBox(width: 8),
+        option('pending', 'Pending', 'not done yet'),
+        const SizedBox(width: 8),
+        option('off', 'Off', 'placeholder'),
       ],
     );
   }

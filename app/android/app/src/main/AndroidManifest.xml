@@ -52,6 +52,16 @@
                 android:resource="@xml/file_provider_paths"/>
         </provider>
 
+        <!-- 1:1 image widget: launcher processes can't be granted FileProvider
+             access (unknown package per OEM), so the square preview is served
+             by this tiny exported READ-ONLY provider (png files inside
+             files/widget_images/ only). -->
+        <provider
+            android:name=".WidgetImageProvider"
+            android:authorities="com.dbmonitor.db_monitor.widgetimages"
+            android:exported="true"
+            android:grantUriPermissions="false"/>
+
         <!-- ==== Real-time home-screen widget (Soft Day themed) ==== -->
         <receiver
             android:name=".SoftDayWidgetProvider"
@@ -63,6 +73,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/soft_day_widget_info"/>
+        </receiver>
+
+        <!-- ==== 1:1 image-preview widget (v2.8.1): image only ==== -->
+        <receiver
+            android:name=".ImagePreviewWidgetProvider"
+            android:exported="false"
+            android:label="DB Monitor Image">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/image_preview_widget_info"/>
         </receiver>
 
         <!-- flutter_local_notifications scheduled notifications support -->

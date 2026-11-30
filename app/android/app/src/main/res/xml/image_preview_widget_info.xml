@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  1:1 image-preview widget metadata (v2.8.1).
+
+  Sizing keeps the widget square by construction:
+   - minWidth/minHeight both 110dp (2x2 cells on most launchers): the
+     smallest instance is already 1:1.
+   - maxResizeWidth/maxResizeHeight both 320dp (API 31+): launcher resize
+     handles snap to cells, and matching caps stop it becoming a banner.
+   - targetCellWidth/Height 2x2 (API 31+): the default placed size.
+  previewImage is the square PNG asset so the picker tile itself shows a
+  1:1 photo-like preview (Android 12+ uses previewLayout, older uses the
+  image — both square).
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:maxResizeWidth="320dp"
+    android:maxResizeHeight="320dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/image_preview_widget"
+    android:previewImage="@drawable/widget_image_preview"
+    android:previewLayout="@layout/image_preview_widget"
+    android:description="@string/image_widget_description"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen">
+</appwidget-provider>

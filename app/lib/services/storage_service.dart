@@ -383,6 +383,16 @@ class StorageService {
   Future<void> setWidgetSize(String v) async =>
       await setMeta('widget_size', ['m', 'l', 'off'].contains(v) ? v : 's');
 
+  /// Which image the 1:1 preview widget tracks:
+  ///  'latest' - newest message with an image, done or not (default)
+  ///  'pending' - newest NOT-done message with an image
+  ///  'off'     - image widget disabled (placeholder tile)
+  Future<String> getImageWidgetMode() async =>
+      await getMeta('image_widget_mode') ?? 'latest';
+  Future<void> setImageWidgetMode(String v) async =>
+      await setMeta('image_widget_mode',
+          ['pending', 'off'].contains(v) ? v : 'latest');
+
   /// Sync interval in minutes (5 | 15 | 30 | 60, default 15). Shorter
   /// intervals notice database changes sooner but use a bit more battery.
   static const validPollMinutes = [5, 15, 30, 60];
